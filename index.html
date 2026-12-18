@@ -1,293 +1,88 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora de Liquidación Anticipada</title>
-    <!-- Bootstrap 5 para diseño adaptativo en móviles y PC -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body { background-color: #eef2f7; font-family: Arial, sans-serif; }
-        .card-calculadora { border-radius: 10px; border: none; }
-        .header-seccion { background-color: #198754; color: white; border-radius: 10px 10px 0 0; }
-        .caja-resumen { background-color: #ffffff; border-radius: 8px; border: 1px solid #dee2e6; }
-        .texto-resaltado { color: #dc3545; font-weight: bold; }
-        .texto-exito { color: #198754; font-weight: bold; }
-    </style>
-</head>
-<body>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de Liquidación Anticipada</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#eef2f7;color:#172033}
+.wrap{max-width:980px;margin:0 auto;padding:16px}.head{background:#14532d;color:#fff;border-radius:16px;padding:18px;display:flex;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.head.clavija{background:#172554}h1{font-size:22px;margin:0}.sub{opacity:.85;font-size:13px;margin-top:4px}
+.card{background:#fff;border-radius:16px;padding:18px;margin-top:14px;box-shadow:0 4px 18px rgba(15,35,70,.08)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}label{font-size:13px;font-weight:700;color:#475569;display:block;margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:#fff}
+input.manual{background:#fffbeb}.error{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:11px;margin-top:12px;display:none;white-space:pre-line}
+.break{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px}.box b{display:block;font-size:20px;margin-top:5px}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.total{border-radius:12px;padding:14px;text-align:center;background:#f1f5f9}.total b{display:block;font-size:26px;margin-top:5px}.today{background:#dcfce7;border:2px solid #16a34a}.disc{background:#fef9c3}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:11px;padding:13px 16px;font-weight:800;font-size:15px;cursor:pointer}.wa{background:#16a34a;color:#fff;flex:1}.copy{background:#e2e8f0}.clear{background:#fff;border:1px solid #cbd5e1}button:disabled{opacity:.45;cursor:not-allowed}
+textarea{min-height:190px;line-height:1.45}.hint{font-size:12px;color:#64748b;margin-top:6px}.chips{display:flex;gap:6px;margin-top:6px}.chips button{padding:6px 10px;background:#e0e7ff}
+@media(max-width:760px){.grid,.break,.totals{grid-template-columns:1fr 1fr}.head{align-items:stretch}h1{font-size:19px}}
+@media(max-width:480px){.grid,.break,.totals{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<div class="head" id="head"><div><h1>Módulo de Liquidación Anticipada</h1><div class="sub">Ciclo sábado a jueves · Cálculo local, sin guardar datos del cliente</div></div>
+<div style="min-width:240px"><label style="color:#fff">Empresa emisora</label><select id="empresa"><option>DISTINTA.COM</option><option>LA CLAVIJA ELECTRODOMÉSTICOS</option></select></div></div>
 
-<div class="container my-4">
-    <div class="card shadow card-calculadora">
-        
-        <!-- ENCABEZADO CON SELECTOR DE EMPRESA -->
-        <div class="card-header header-seccion py-3">
-            <div class="row align-items-center">
-                <div class="col-md-8 text-center text-md-start mb-2 mb-md-0">
-                    <h3 class="fw-bold mb-0" id="lblNombreEmpresaHeader">DISTINTA.COM</h3>
-                    <small>Módulo de Liquidación Anticipada (Ciclo Sábado a Jueves)</small>
-                </div>
-                <div class="col-md-4 text-center text-md-end">
-                    <label class="form-label small fw-bold text-white mb-1 d-block">Empresa Emisora:</label>
-                    <select id="selectEmpresa" class="form-select form-select-sm fw-bold shadow-sm" onchange="cambiarEmpresa()">
-                        <option value="DISTINTA.COM" selected>DISTINTA.COM</option>
-                        <option value="LA CLAVIJA ELECTRODOMÉSTICOS">LA CLAVIJA ELECTRODOMÉSTICOS</option>
-                    </select>
-                </div>
-            </div>
-        </div>
+<div class="card"><div class="grid">
+<div><label>Folio cliente</label><input id="folio" autocomplete="off"></div>
+<div><label>Nombre del cliente</label><input id="nombre" autocomplete="off"></div>
+<div><label>Teléfono WhatsApp (10 dígitos)</label><input id="telefono" inputmode="tel" autocomplete="off" placeholder="4421234567"></div>
+<div><label>Artículo / concepto</label><input id="articulo" autocomplete="off"></div>
+<div><label>Fecha de venta</label><input id="fechaVenta" type="date"></div>
+<div><label>Fecha de descuento (consulta)</label><input id="fechaDescuento" type="date"></div>
+<div><label>Semanas transcurridas (sáb-jue)</label><input id="semanas" type="number" min="0" step="1" inputmode="numeric"><div class="hint" id="semanasHint">Se calcula desde las fechas; puedes ajustarla.</div></div>
+<div><label>Plazo total (semanas)</label><input id="plazo" type="number" min="1" step="1" inputmode="numeric"><div class="chips"><button type="button" data-plazo="13">13</button><button type="button" data-plazo="26">26</button><button type="button" data-plazo="52">52</button><button type="button" data-plazo="78">78</button></div></div>
+<div><label>Vigencia de la propuesta</label><input id="vigencia" type="date"></div>
+<div><label>Precio de contado ($)</label><input id="contado" type="number" min="0" step="0.01" inputmode="decimal"></div>
+<div><label>Precio venta a crédito ($)</label><input id="credito" type="number" min="0" step="0.01" inputmode="decimal"></div>
+<div><label>Abonos pagados ($)</label><input id="abonos" type="number" min="0" step="0.01" inputmode="decimal"></div>
+</div><div class="error" id="errores"></div></div>
 
-        <div class="card-body p-4">
-            
-            <!-- DATOS DEL CLIENTE Y FECHAS -->
-            <div class="row g-3 mb-3">
-                <div class="col-md-3">
-                    <label class="form-label small fw-bold">Folio Cliente</label>
-                    <input type="text" id="inputFolio" class="form-control" placeholder="Ej: 580" value="580" oninput="calcularLiquidacion()">
-                </div>
-                <div class="col-md-5">
-                    <label class="form-label small fw-bold">Nombre del Cliente</label>
-                    <input type="text" id="inputNombre" class="form-control" placeholder="Nombre completo" value="PATRICIA FERNANDEZ CASIMIRO" oninput="calcularLiquidacion()">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label small fw-bold">Artículo / Concepto</label>
-                    <input type="text" id="inputArticulo" class="form-control" placeholder="Ej: Lavadora Mabe 22 KG" value="LAVADORA MABE DOBLE TINA 22 KG" oninput="calcularLiquidacion()">
-                </div>
-            </div>
-
-            <div class="row g-3 mb-4 border-bottom pb-3">
-                <div class="col-md-4">
-                    <label class="form-label small fw-bold">Fecha de Venta</label>
-                    <input type="date" id="inputFechaVenta" class="form-control" value="2025-11-03" onchange="calcularSemanasSabadoJueves()">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label small fw-bold">Fecha de Descuento (Consulta)</label>
-                    <input type="date" id="inputFechaDescuento" class="form-control" value="2026-08-18" onchange="calcularSemanasSabadoJueves()">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label small fw-bold">Semanas Transcurridas (Sáb-Jue)</label>
-                    <input type="number" id="inputSemTranscurridas" class="form-control bg-warning-subtle fw-bold" value="42" oninput="calcularLiquidacion()">
-                </div>
-            </div>
-
-            <!-- VALORES FINANCIEROS Y PAGOS -->
-            <div class="row g-3 mb-4">
-                <div class="col-md-3">
-                    <label class="form-label small fw-bold">Plazo Tot. (Semanas)</label>
-                    <input type="number" id="inputSemanasTotales" class="form-control" value="52" oninput="calcularLiquidacion()">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-bold">Precio de Contado ($)</label>
-                    <input type="number" id="inputPrecioContado" class="form-control" value="8960" oninput="calcularLiquidacion()">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-bold">Precio Venta Crédito ($)</label>
-                    <input type="number" id="inputPrecioCredito" class="form-control" value="13780" oninput="calcularLiquidacion()">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-bold">Abonos Pagados ($)</label>
-                    <input type="number" id="inputPagado" class="form-control bg-warning-subtle fw-bold" value="12065" oninput="calcularLiquidacion()">
-                </div>
-            </div>
-
-            <!-- RESULTADOS Y DESGLOSE (CANTIDADES REDONDEADAS A $5 / $0) -->
-            <div class="caja-resumen p-4 mb-4 shadow-sm">
-                <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">📊 Desglose de Liquidación Proporcional</h5>
-                <div class="row g-3">
-                    <div class="col-md-3">
-                        <small class="text-muted d-block">Financiamiento Total:</small>
-                        <span class="fs-6 fw-bold" id="lblFinanciamientoTotal">$0.00</span>
-                    </div>
-                    <div class="col-md-3">
-                        <small class="text-muted d-block">Financiamiento Semanal:</small>
-                        <span class="fs-6 fw-bold" id="lblFinanciamientoSemanal">$0.00</span>
-                    </div>
-                    <div class="col-md-3">
-                        <small class="text-muted d-block">Financiamiento Transcurrido:</small>
-                        <span class="fs-6 fw-bold" id="lblFinanciamientoTranscurrido">$0.00</span>
-                    </div>
-                    <div class="col-md-3">
-                        <small class="text-muted d-block">Monto Proporcional a la Fecha:</small>
-                        <span class="fs-6 fw-bold text-primary" id="lblTotalProporcional">$0.00</span>
-                    </div>
-                </div>
-                <hr>
-                <div class="row g-3 align-items-center text-center">
-                    <div class="col-md-4">
-                        <small class="text-muted fw-bold d-block">SALDO REGULAR</small>
-                        <span class="fs-4 texto-resaltado" id="lblSaldoNormal">$0.00</span>
-                    </div>
-                    <div class="col-md-4">
-                        <small class="text-muted fw-bold d-block">TOTAL A PAGAR HOY</small>
-                        <span class="fs-3 fw-bold text-primary" id="lblPorPagar">$0.00</span>
-                    </div>
-                    <div class="col-md-4">
-                        <small class="text-muted fw-bold d-block">DESCUENTO OTORGADO</small>
-                        <span class="fs-3 texto-exito" id="lblDescuento">$0.00</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- BOTONES DE ACCIÓN -->
-            <div class="row g-2">
-                <div class="col-md-8">
-                    <button class="btn btn-success w-100 fw-bold py-2 shadow-sm" onclick="enviarPropuestaWhatsApp()">
-                        💬 Enviar Propuesta por WhatsApp
-                    </button>
-                </div>
-                <div class="col-md-4">
-                    <button class="btn btn-outline-secondary w-100 fw-bold py-2 shadow-sm" onclick="limpiarFormulario()">
-                        🔄 Limpiar Campos
-                    </button>
-                </div>
-            </div>
-
-        </div>
-    </div>
+<div class="card"><h2 style="margin-top:0;font-size:18px">📊 Desglose de liquidación proporcional</h2>
+<div class="break">
+<div class="box">Financiamiento total<b id="finTotal">$0.00</b></div>
+<div class="box">Financiamiento semanal<b id="finSemanal">$0.00</b></div>
+<div class="box">Financiamiento transcurrido<b id="finTranscurrido">$0.00</b></div>
+<div class="box">Monto proporcional a la fecha<b id="proporcional">$0.00</b></div>
+<div class="box">Semanas restantes<b id="restantes">0</b></div>
+<div class="box">Pago semanal regular<b id="pagoSemanal">$0.00</b></div>
+<div class="box">Descuento sobre saldo<b id="porcentaje">0%</b></div>
+<div class="box">Estado<b id="estado">Captura los datos</b></div>
+</div>
+<div class="totals"><div class="total">SALDO REGULAR<b id="saldo">$0.00</b></div><div class="total today">TOTAL A PAGAR HOY<b id="totalHoy">$0.00</b></div><div class="total disc">DESCUENTO OTORGADO<b id="descuento">$0.00</b></div></div>
 </div>
 
+<div class="card"><label>Vista previa del mensaje de WhatsApp (editable)</label><textarea id="mensaje"></textarea>
+<div class="actions"><button class="wa" id="btnWhatsApp">💬 Enviar propuesta por WhatsApp</button><button class="copy" id="btnCopiar">Copiar mensaje</button><button class="clear" id="btnLimpiar">🔄 Limpiar campos</button></div>
+<div class="hint">El envío abre WhatsApp para confirmar el contacto antes de mandar. Revisa nombre, teléfono y vigencia.</div></div>
+</div>
 <script>
-    // DOCUMENTACIÓN: Función para redondear un número al múltiplo de $5 más cercano
-    function redondearA5(numero) {
-        return Math.round(numero / 5) * 5;
-    }
-
-    // DOCUMENTACIÓN: Formateador de moneda MXN sin fracciones
-    function formatearMoneda(cantidad) {
-        return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(cantidad);
-    }
-
-    // DOCUMENTACIÓN: Actualiza el título del encabezado según la empresa elegida
-    function cambiarEmpresa() {
-        const empresa = document.getElementById("selectEmpresa").value;
-        document.getElementById("lblNombreEmpresaHeader").innerText = empresa;
-    }
-
-    // DOCUMENTACIÓN: Reinicia los campos a cero para una nueva captura limpia
-    function limpiarFormulario() {
-        document.getElementById("inputFolio").value = "";
-        document.getElementById("inputNombre").value = "";
-        document.getElementById("inputArticulo").value = "";
-        
-        const hoy = new Date();
-        const año = hoy.getFullYear();
-        const mes = String(hoy.getMonth() + 1).padStart(2, '0');
-        const dia = String(hoy.getDate()).padStart(2, '0');
-        const fechaHoy = `${año}-${mes}-${dia}`;
-
-        document.getElementById("inputFechaVenta").value = fechaHoy;
-        document.getElementById("inputFechaDescuento").value = fechaHoy;
-        document.getElementById("inputSemTranscurridas").value = 0;
-
-        document.getElementById("inputSemanasTotales").value = "";
-        document.getElementById("inputPrecioContado").value = "";
-        document.getElementById("inputPrecioCredito").value = "";
-        document.getElementById("inputPagado").value = "";
-
-        calcularLiquidacion();
-    }
-
-    // DOCUMENTACIÓN: Algoritmo de cálculo de semanas basado en el ciclo Sábado - Jueves
-    function calcularSemanasSabadoJueves() {
-        const fechaVentaStr = document.getElementById("inputFechaVenta").value;
-        const fechaDescuentoStr = document.getElementById("inputFechaDescuento").value;
-
-        if (fechaVentaStr && fechaDescuentoStr) {
-            const [y1, m1, d1] = fechaVentaStr.split('-').map(Number);
-            const [y2, m2, d2] = fechaDescuentoStr.split('-').map(Number);
-
-            const fVenta = new Date(y1, m1 - 1, d1);
-            const fDescuento = new Date(y2, m2 - 1, d2);
-
-            if (fDescuento >= fVenta) {
-                const diaSemanaVenta = fVenta.getDay();
-                const diasHastaSabadoAnterior = (diaSemanaVenta + 1) % 7;
-                
-                const primerSabado = new Date(fVenta);
-                primerSabado.setDate(fVenta.getDate() - diasHastaSabadoAnterior);
-
-                const diaSemanaDesc = fDescuento.getDay();
-                const diasHastaSabadoDesc = (diaSemanaDesc + 1) % 7;
-                
-                const sabadoDescuento = new Date(fDescuento);
-                sabadoDescuento.setDate(fDescuento.getDate() - diasHastaSabadoDesc);
-
-                const diffTiempo = sabadoDescuento.getTime() - primerSabado.getTime();
-                const diffDias = Math.floor(diffTiempo / (1000 * 60 * 60 * 24));
-                const semanasTranscurridas = Math.floor(diffDias / 7) + 1;
-
-                document.getElementById("inputSemTranscurridas").value = semanasTranscurridas;
-            } else {
-                document.getElementById("inputSemTranscurridas").value = 0;
-            }
-        }
-        calcularLiquidacion();
-    }
-
-    // DOCUMENTACIÓN: Motor financiero con redondeo a múltiplos de $5
-    function calcularLiquidacion() {
-        const semanasTotales = parseFloat(document.getElementById("inputSemanasTotales").value) || 1;
-        const precioContado = parseFloat(document.getElementById("inputPrecioContado").value) || 0;
-        const precioCredito = parseFloat(document.getElementById("inputPrecioCredito").value) || 0;
-        const semTranscurridas = parseFloat(document.getElementById("inputSemTranscurridas").value) || 0;
-        const pagado = parseFloat(document.getElementById("inputPagado").value) || 0;
-
-        // Cálculos base sin redondear para mantener la precisión intermedia
-        const financiamientoTotalBruto = precioCredito - precioContado;
-        const finaSemanalBruta = financiamientoTotalBruto / semanasTotales;
-        const financiamientoTranscurridoBruto = semTranscurridas * finaSemanalBruta;
-        const totalProporcionalBruto = precioContado + financiamientoTranscurridoBruto;
-        
-        const saldoNormalBruto = precioCredito - pagado;
-        const porPagarBruto = totalProporcionalBruto - pagado;
-        const descuentoBruto = saldoNormalBruto - porPagarBruto;
-
-        // Aplicación de la función redondearA5 a todas las variables de salida
-        const financiamientoTotal = redondearA5(financiamientoTotalBruto);
-        const finaSemanal = redondearA5(finaSemanalBruta);
-        const financiamientoTranscurrido = redondearA5(financiamientoTranscurridoBruto);
-        const totalProporcional = redondearA5(totalProporcionalBruto);
-
-        const saldoNormal = redondearA5(saldoNormalBruto);
-        const porPagar = redondearA5(porPagarBruto);
-        const descuento = redondearA5(descuentoBruto);
-
-        // Inyección de valores redondeados en la pantalla (DOM)
-        document.getElementById("lblFinanciamientoTotal").innerText = formatearMoneda(financiamientoTotal);
-        document.getElementById("lblFinanciamientoSemanal").innerText = formatearMoneda(finaSemanal);
-        document.getElementById("lblFinanciamientoTranscurrido").innerText = formatearMoneda(financiamientoTranscurrido);
-        document.getElementById("lblTotalProporcional").innerText = formatearMoneda(totalProporcional);
-
-        document.getElementById("lblSaldoNormal").innerText = formatearMoneda(saldoNormal);
-        document.getElementById("lblPorPagar").innerText = formatearMoneda(porPagar);
-        document.getElementById("lblDescuento").innerText = formatearMoneda(descuento);
-
-        return { porPagar, saldoNormal };
-    }
-
-    // DOCUMENTACIÓN: Generador de mensaje de WhatsApp simplificado (sin el concepto de descuento)
-    function enviarPropuestaWhatsApp() {
-        const empresa = document.getElementById("selectEmpresa").value;
-        const folio = document.getElementById("inputFolio").value || "N/A";
-        const nombre = document.getElementById("inputNombre").value || "Cliente";
-        const articulo = document.getElementById("inputArticulo").value || "Artículo";
-        const { porPagar, saldoNormal } = calcularLiquidacion();
-
-        // Estructura de mensaje limpia y directa para el cliente
-        const mensaje = `Hola *${nombre}*, te saludamos de *${empresa}*.\n\n` +
-                        `Revisamos tu crédito *N° ${folio}* por el artículo *${articulo}*:\n\n` +
-                        `🔹 *Saldo normal a la fecha:* ${formatearMoneda(saldoNormal)}\n` +
-                        `✅ *Monto único para liquidar hoy:* ${formatearMoneda(porPagar)}\n\n` +
-                        `¿Te gustaría aprovechar este beneficio para saldar tu cuenta? Quedamos a tus órdenes.`;
-
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(mensaje)}`, '_blank');
-    }
-
-    // Inicialización al cargar la página
-    window.onload = function() {
-        calcularSemanasSabadoJueves();
-    };
-</script>
-
-</body>
-</html>
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Math.max(0,n||0));
+const round5=n=>Math.round(n/5)*5;
+const hoy=()=>{const d=new Date();return d.toISOString().slice(0,10)};
+let semanasManual=false, mensajeManual=false, ultimoCalculo=null;
+function semanasDesdeFechas(){const a=$('fechaVenta').value,b=$('fechaDescuento').value;if(!a||!b)return 0;const dias=Math.floor((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000);return dias<0?0:Math.ceil((dias+1)/7)}
+function validar(v){const e=[];if(!v.nombre)e.push('Falta el nombre del cliente.');if(!v.fechaVenta)e.push('Falta la fecha de venta.');if(!v.fechaDescuento)e.push('Falta la fecha de descuento.');if(v.fechaVenta&&v.fechaDescuento&&v.fechaDescuento<v.fechaVenta)e.push('La fecha de descuento no puede ser anterior a la venta.');if(!(v.plazo>0))e.push('El plazo debe ser mayor que cero.');if(v.semanas<0||v.semanas>v.plazo)e.push('Las semanas transcurridas deben estar entre 0 y el plazo total.');if(!(v.contado>0))e.push('El precio de contado debe ser mayor que cero.');if(!(v.credito>v.contado))e.push('El precio a crédito debe ser mayor que el contado.');if(v.abonos<0)e.push('Los abonos no pueden ser negativos.');if(v.telefono&&v.telefono.replace(/\D/g,'').length!==10)e.push('El teléfono debe tener 10 dígitos.');return e}
+function calcular(){
+ const v={empresa:$('empresa').value,folio:$('folio').value.trim(),nombre:$('nombre').value.trim(),telefono:$('telefono').value.trim(),articulo:$('articulo').value.trim(),fechaVenta:$('fechaVenta').value,fechaDescuento:$('fechaDescuento').value,vigencia:$('vigencia').value,semanas:+$('semanas').value||0,plazo:+$('plazo').value||0,contado:+$('contado').value||0,credito:+$('credito').value||0,abonos:+$('abonos').value||0};
+ const errores=validar(v);const fin=v.credito-v.contado;const finSem=v.plazo?round5(fin/v.plazo):0;const finTrans=v.plazo?round5((fin/v.plazo)*v.semanas):0;const proporcional=v.contado+finTrans;const saldo=Math.max(0,v.credito-v.abonos);const totalHoy=Math.max(0,proporcional-v.abonos);const descuento=Math.max(0,saldo-totalHoy);const favor=Math.max(0,v.abonos-proporcional);
+ ultimoCalculo={...v,fin,finSem,finTrans,proporcional,saldo,totalHoy,descuento,favor,errores};
+ $('finTotal').textContent=money(fin);$('finSemanal').textContent=money(finSem);$('finTranscurrido').textContent=money(finTrans);$('proporcional').textContent=money(proporcional);
+ $('restantes').textContent=Math.max(0,v.plazo-v.semanas);$('pagoSemanal').textContent=v.plazo?money(v.credito/v.plazo):money(0);$('porcentaje').textContent=saldo?Math.round(descuento/saldo*100)+'%':'0%';
+ $('saldo').textContent=money(saldo);$('totalHoy').textContent=money(totalHoy);$('descuento').textContent=money(descuento);
+ $('estado').textContent=favor>0?'Saldo a favor '+money(favor):(errores.length?'Revisar datos':'Listo para enviar');
+ const box=$('errores');box.style.display=errores.length?'block':'none';box.textContent=errores.join('\n');$('btnWhatsApp').disabled=errores.length>0;
+ if(!mensajeManual){const fecha=v.vigencia?new Date(v.vigencia+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}):'hoy';
+ $('mensaje').value=`Hola ${v.nombre||'[nombre]'}, te compartimos tu propuesta de liquidación anticipada en ${v.empresa}.\n\n${v.folio?'Folio: '+v.folio+'\n':''}${v.articulo?'Artículo: '+v.articulo+'\n':''}Saldo regular: ${money(saldo)}\nDescuento por pronto pago: ${money(descuento)}\n*Total a pagar: ${money(totalHoy)}*\n\nPropuesta válida hasta el ${fecha}. Para cualquier duda, por favor contáctanos.`;}
+}
+function aplicarEmpresa(){const esClavija=$('empresa').value.includes('CLAVIJA');$('head').classList.toggle('clavija',esClavija);localStorage.setItem('empresaDescuento', $('empresa').value)}
+function iniciar(){const guardada=localStorage.getItem('empresaDescuento');if(guardada)$('empresa').value=guardada;$('fechaDescuento').value=hoy();$('vigencia').value=hoy();aplicarEmpresa();calcular()}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',()=>{
+ if(el.id==='empresa')aplicarEmpresa();
+ if(el.id==='semanas'){semanasManual=true;el.classList.add('manual');$('semanasHint').textContent='Semanas ajustadas manualmente.'}
+ if(['fechaVenta','fechaDescuento'].includes(el.id)&&!semanasManual)$('semanas').value=semanasDesdeFechas();
+ calcular();
+}));
+$('mensaje').addEventListener('input',()=>mensajeManual=true);
+document.querySelectorAll('[data-plazo]').forEach(b=>b.onclick=()=>{$('plazo').value=b.dataset.plazo;calcular()});
+$('btnCopiar').onclick=async()=>{await navigator.clipboard.writeText($('mensaje').value);$('btnCopiar').textContent='Copiado ✓';setTimeout(()=>$('btnCopiar').textContent='Copiar mensaje',1500)};
+$('btnWhatsApp').onclick=()=>{if(!ultimoCalculo||ultimoCalculo.errores.length)return;const tel=ultimoCalculo.telefono.replace(/\D/g,'');const url='https://api.whatsapp.com/send?'+(tel?'phone=521'+tel+'&':'')+'text='+encodeURIComponent($('mensaje').value);window.open(url,'_blank')};
+$('btnLimpiar').onclick=()=>{if(!confirm('¿Limpiar todos los campos?'))return;['folio','nombre','telefono','articulo','fechaVenta','semanas','plazo','contado','credito','abonos'].forEach(id=>$(id).value='');$('fechaDescuento').value=hoy();$('vigencia').value=hoy();semanasManual=false;mensajeManual=false;$('semanas').classList.remove('manual');$('semanasHint').textContent='Se calcula desde las fechas; puedes ajustarla.';calcular()};
+iniciar();
+</script></body></html>
