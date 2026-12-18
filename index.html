@@ -82,7 +82,7 @@ function calcular(){
  $('estado').textContent=favor>0?'Saldo a favor '+money(favor):(errores.length?'Revisar datos':'Listo para enviar');
  const box=$('errores');box.style.display=errores.length?'block':'none';box.textContent=errores.join('\n');$('btnWhatsApp').disabled=errores.length>0;
  if(!mensajeManual){const fecha=v.vigencia?new Date(v.vigencia+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}):'hoy';
- $('mensaje').value=`Hola ${v.nombre||'[nombre]'}, te compartimos tu propuesta de liquidación anticipada en ${v.empresa}.\n\n${v.folio?'Folio: '+v.folio+'\n':''}${v.articulo?'Artículo: '+v.articulo+'\n':''}Saldo regular: ${money(saldo)}\nDescuento por pronto pago: ${money(descuento)}\n*Total a pagar: ${money(totalHoy)}*\n\nPropuesta válida hasta el ${fecha}. Para cualquier duda, por favor contáctanos.`;}
+ $('mensaje').value=`Hola ${v.nombre||'[nombre]'}, te compartimos tu propuesta de liquidación anticipada en ${v.empresa}.\n\n${v.folio?'Folio: '+v.folio+'\n':''}${v.articulo?'Artículo: '+v.articulo+'\n':''}Saldo pendiente al día de hoy: ${money(saldo)}\n*Total a pagar: ${money(totalHoy)}*\n\nPropuesta válida hasta el ${fecha}. Para cualquier duda, por favor contáctanos.`;}
 }
 function aplicarEmpresa(){const esClavija=$('empresa').value.includes('CLAVIJA');$('head').classList.toggle('clavija',esClavija);localStorage.setItem('empresaDescuento', $('empresa').value)}
 function iniciar(){const guardada=localStorage.getItem('empresaDescuento');if(guardada)$('empresa').value=guardada;$('fechaDescuento').value=hoy();$('vigencia').value=hoy();aplicarEmpresa();calcular()}
