@@ -14,12 +14,12 @@ input.manual{background:#fffbeb}.error{background:#fef2f2;border:1px solid #feca
 textarea{min-height:190px;line-height:1.45}.hint{font-size:12px;color:#64748b;margin-top:6px}.chips{display:flex;gap:6px;margin-top:6px}.chips button{padding:6px 10px;background:#e0e7ff}
 @media(max-width:760px){.grid,.break,.totals{grid-template-columns:1fr 1fr}.head{align-items:stretch}h1{font-size:19px}}
 @media(max-width:480px){.grid,.break,.totals{grid-template-columns:1fr}}
-</style></head><body><div class="wrap">
+</style></head><body><div id="login" style="position:fixed;inset:0;background:#eef2f7;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px"><div class="card" style="max-width:420px;width:100%"><h1 style="color:#14532d">Acceso interno</h1><p class="hint">Usa el mismo usuario y contraseña de DistintaPay.</p><label>Usuario</label><input id="usuario" autocomplete="username" placeholder="Ej. ruben"><label style="margin-top:10px">Contraseña</label><input id="contrasena" type="password" autocomplete="current-password"><div class="error" id="errorLogin"></div><button class="wa" id="btnEntrar" style="width:100%;margin-top:14px">Entrar</button></div></div><div class="wrap">
 <div class="head" id="head"><div><h1>Módulo de Liquidación Anticipada</h1><div class="sub">Ciclo sábado a jueves · Cálculo local, sin guardar datos del cliente</div></div>
 <div style="min-width:240px"><label style="color:#fff">Empresa emisora</label><select id="empresa"><option>DISTINTA.COM</option><option>LA CLAVIJA ELECTRODOMÉSTICOS</option></select></div></div>
 
 <div class="card"><div class="grid">
-<div><label>Folio cliente</label><input id="folio" autocomplete="off"></div>
+<div><label>Folio cliente</label><div style="display:flex;gap:6px"><input id="folio" autocomplete="off"><button type="button" class="copy" id="btnBuscar">Buscar</button></div><div class="hint" id="buscarEstado">Escribe el folio y pulsa Buscar.</div></div>
 <div><label>Nombre del cliente</label><input id="nombre" autocomplete="off"></div>
 <div><label>Teléfono WhatsApp (10 dígitos)</label><input id="telefono" inputmode="tel" autocomplete="off" placeholder="4421234567"></div>
 <div><label>Artículo / concepto</label><input id="articulo" autocomplete="off"></div>
@@ -51,7 +51,20 @@ textarea{min-height:190px;line-height:1.45}.hint{font-size:12px;color:#64748b;ma
 <div class="actions"><button class="wa" id="btnWhatsApp">💬 Enviar propuesta por WhatsApp</button><button class="copy" id="btnCopiar">Copiar mensaje</button><button class="clear" id="btnLimpiar">🔄 Limpiar campos</button></div>
 <div class="hint">El envío abre WhatsApp para confirmar el contacto antes de mandar. Revisa nombre, teléfono y vigencia.</div></div>
 </div>
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-auth.js";
+import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore.js";
+const firebaseConfig = {
+        apiKey: "AIzaSyAYeGb5fF4DZ0lEXbxaZElqv1R9-a_cmsQ",
+        authDomain: "distintapay.firebaseapp.com",
+        projectId: "distintapay",
+        storageBucket: "distintapay.firebasestorage.app",
+        messagingSenderId: "967537703357",
+        appId: "1:967537703357:web:063794ad2d22ffe33c3ad4",
+        measurementId: "G-2T3NXLGRMX"
+    };
+const fbApp=initializeApp(firebaseConfig);const auth=getAuth(fbApp);const db=getFirestore(fbApp);
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Math.max(0,n||0));
 const round5=n=>Math.round(n/5)*5;
@@ -85,4 +98,10 @@ $('btnCopiar').onclick=async()=>{await navigator.clipboard.writeText($('mensaje'
 $('btnWhatsApp').onclick=()=>{if(!ultimoCalculo||ultimoCalculo.errores.length)return;const tel=ultimoCalculo.telefono.replace(/\D/g,'');const url='https://api.whatsapp.com/send?'+(tel?'phone=521'+tel+'&':'')+'text='+encodeURIComponent($('mensaje').value);window.open(url,'_blank')};
 $('btnLimpiar').onclick=()=>{if(!confirm('¿Limpiar todos los campos?'))return;['folio','nombre','telefono','articulo','fechaVenta','semanas','plazo','contado','credito','abonos'].forEach(id=>$(id).value='');$('fechaDescuento').value=hoy();$('vigencia').value=hoy();semanasManual=false;mensajeManual=false;$('semanas').classList.remove('manual');$('semanasHint').textContent='Se calcula desde las fechas; puedes ajustarla.';calcular()};
 iniciar();
+onAuthStateChanged(auth,user=>{$('login').style.display=(user&&!user.isAnonymous)?'none':'flex'});
+$('btnEntrar').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('usuario').value.trim().toLowerCase()+'@usuarios.laclavija.internal',$('contrasena').value)}catch(e){const b=$('errorLogin');b.style.display='block';b.textContent='Usuario o contraseña incorrectos.'}};
+$('contrasena').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnEntrar').click()});
+async function buscarFolio(){const folio=$('folio').value.trim();if(!folio){$('buscarEstado').textContent='Escribe un folio.';return}$('buscarEstado').textContent='Buscando en DistintaPay…';try{let snap=await getDocs(query(collection(db,'clientes'),where('folio','==',folio)));if(snap.empty&&/^\d+$/.test(folio))snap=await getDocs(query(collection(db,'clientes'),where('folio','==',+folio)));if(snap.empty){$('buscarEstado').textContent='No se encontró ese folio en DistintaPay.';return}const c=snap.docs[0].data();$('nombre').value=c.nombre||'';$('telefono').value=(c.telefono||'').toString().replace(/\D/g,'').slice(-10);$('articulo').value=c.articulo||'';$('credito').value=c.precio||'';$('abonos').value=(c.historialPagos||[]).reduce((sum,p)=>sum+(parseFloat(p.abono)||0),0);mensajeManual=false;$('buscarEstado').textContent='Cliente cargado. Revisa los datos y captura contado, plazo y fecha de venta.';calcular()}catch(e){$('buscarEstado').textContent='No se pudo consultar. Revisa tu acceso o conexión.'}}
+$('btnBuscar').onclick=buscarFolio;$('folio').addEventListener('keydown',e=>{if(e.key==='Enter')buscarFolio()});
+
 </script></body></html>
